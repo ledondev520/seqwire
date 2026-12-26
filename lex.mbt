@@ -13,6 +13,11 @@ pub(all) enum Reason {
   UnpairedSurrogate
   BadUtf8
   UnclosedString
+  ExpectedKey
+  ExpectedColon
+  ExpectedCommaOrEnd
+  TrailingData
+  TooDeep
 }
 
 ///|

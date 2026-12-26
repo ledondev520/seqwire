@@ -6,10 +6,23 @@ import {
 }
 
 // Values
+pub fn validate(BytesView, max_depth? : Int32) -> Result[Document, Diagnostic]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Diagnostic {
+  offset : Int64
+  reason : Reason
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Document {
+  raw : BytesView
+}
+pub fn Document::text(Self) -> String
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Reason {
   ExpectedValue
@@ -22,6 +35,11 @@ pub(all) enum Reason {
   UnpairedSurrogate
   BadUtf8
   UnclosedString
+  ExpectedKey
+  ExpectedColon
+  ExpectedCommaOrEnd
+  TrailingData
+  TooDeep
 }
 
 // Type aliases
