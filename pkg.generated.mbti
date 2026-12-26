@@ -40,6 +40,7 @@ pub struct Diagnostic {
   offset : Int64
   reason : Reason
 }
+pub fn Diagnostic::describe(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub struct Document {
@@ -94,6 +95,7 @@ pub(all) enum Reason {
   InteriorCR
   MissingLF
 }
+pub fn Reason::message(Self) -> String
 
 // Type aliases
 
