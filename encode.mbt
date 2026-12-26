@@ -1,7 +1,7 @@
 ///|
 /// Append a whitespace-free JSON text. Escapes are copied exactly, including
 /// escaped slashes, embedded spaces and the original case of hex digits.
-fn compact_into(raw : BytesView, out : @buffer.Buffer) -> Unit {
+fn compact_runs(raw : BytesView, keep : (Int32, BytesView) -> Unit) -> Unit {
   let mut quoted = false
   let mut i = 0
   let mut start = 0
@@ -16,14 +16,14 @@ fn compact_into(raw : BytesView, out : @buffer.Buffer) -> Unit {
       quoted = !quoted
     }
     if !quoted && ws(c) {
-      out.write_bytesview(raw[start:i])
+      keep(start, raw[start:i])
       i = skip(raw, i)
       start = i
     } else {
       i += 1
     }
   }
-  out.write_bytesview(raw[start:])
+  keep(start, raw[start:])
 }
 
 ///|
@@ -39,7 +39,7 @@ pub fn Document::write_to(
     out.write_byte(30)
   }
   if compact || format != Sequence {
-    compact_into(self.raw, out)
+    compact_runs(self.raw, (_, part) => out.write_bytesview(part))
   } else {
     out.write_bytesview(self.raw)
   }

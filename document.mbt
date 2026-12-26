@@ -9,9 +9,11 @@ pub struct Diagnostic {
 ///|
 /// A complete value. raw is a view of the original representation, excluding
 /// surrounding JSON whitespace. Internal whitespace and escapes are intact.
+/// leading counts the skipped bytes from input start (or frame.start).
 #derive(Eq, Debug)
 pub struct Document {
   raw : BytesView
+  leading : Int32
 }
 
 ///|
@@ -108,7 +110,7 @@ pub fn validate(
     if tail != input.length() {
       raise Fault(tail, TrailingData)
     }
-    Ok({ raw: input[start:stop], })
+    Ok({ raw: input[start:stop], leading: start, })
   } catch {
     Fault(pos, reason) => Err({ offset: pos.to_int64(), reason, })
   }

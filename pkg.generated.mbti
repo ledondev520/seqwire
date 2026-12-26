@@ -44,6 +44,7 @@ pub struct Diagnostic {
 #derive(Eq, @debug.Debug)
 pub struct Document {
   raw : BytesView
+  leading : Int32
 }
 pub fn Document::encode(Self, format? : Format, compact? : Bool) -> Bytes
 pub fn Document::text(Self) -> String
@@ -62,6 +63,13 @@ pub struct Frame {
   stop : Int64
   result : Result[Document, Diagnostic]
 }
+pub fn Frame::to_line(Self) -> Result[MappedLine, Diagnostic]
+
+pub struct MappedLine {
+  bytes : Bytes
+  // private fields
+}
+pub fn MappedLine::original(Self, Int32) -> Int64?
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Reason {
