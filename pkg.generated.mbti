@@ -6,11 +6,20 @@ import {
 }
 
 // Values
+pub fn decode(BytesView, max_bytes? : Int32, max_depth? : Int32) -> Array[Frame]
+
 pub fn validate(BytesView, max_depth? : Int32) -> Result[Document, Diagnostic]
 
 // Errors
 
 // Types and methods
+type Decoder
+pub fn Decoder::buffered(Self) -> Int32
+pub fn Decoder::feed(Self, BytesView) -> Array[Frame]
+pub fn Decoder::finish(Self) -> Array[Frame]
+pub fn Decoder::new(max_bytes? : Int32, max_depth? : Int32) -> Self
+pub fn Decoder::position(Self) -> Int64
+
 #derive(Eq, @debug.Debug)
 pub struct Diagnostic {
   offset : Int64
@@ -22,6 +31,13 @@ pub struct Document {
   raw : BytesView
 }
 pub fn Document::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Frame {
+  start : Int64
+  stop : Int64
+  result : Result[Document, Diagnostic]
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Reason {
@@ -40,6 +56,9 @@ pub(all) enum Reason {
   ExpectedCommaOrEnd
   TrailingData
   TooDeep
+  MissingSeparator
+  TruncatedScalar
+  TooLong
 }
 
 // Type aliases

@@ -18,6 +18,9 @@ pub(all) enum Reason {
   ExpectedCommaOrEnd
   TrailingData
   TooDeep
+  MissingSeparator
+  TruncatedScalar
+  TooLong
 }
 
 ///|
