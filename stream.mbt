@@ -92,6 +92,7 @@ fn Decoder::append(self : Decoder, data : BytesView) -> Unit {
 ///|
 fn Decoder::evaluate(
   self : Decoder,
+  data : BytesView,
   eof : Bool,
 ) -> Result[Document, Diagnostic] {
   if !self.armed {
@@ -100,7 +101,6 @@ fn Decoder::evaluate(
   if self.overflow {
     return Err({ offset: self.start + self.limit.to_int64(), reason: TooLong, })
   }
-  let data = self.pending.to_bytes()
   if self.format == Ndjson {
     for i in 0..<data.length() {
       if data[i] == 13 && (eof || i != data.length() - 1) {
@@ -130,9 +130,28 @@ fn Decoder::evaluate(
 }
 
 ///|
-fn Decoder::boundary(self : Decoder, out : Array[Frame], eof : Bool) -> Unit {
+/// Commit a whole candidate. A record that spans chunks must be detached
+/// from the reusable pending buffer; a contiguous record can be borrowed.
+fn Decoder::commit_frame(
+  self : Decoder,
+  tail : BytesView,
+  eof : Bool,
+  emit : (Frame) -> Unit raise?,
+) -> Unit raise? {
+  let data = if self.pending.is_empty() {
+    self.pos += tail.length().to_int64()
+    self.overflow = self.overflow || tail.length() > self.limit
+    tail
+  } else {
+    self.append(tail)
+    self.pending.to_bytes()[:]
+  }
   if self.start != self.pos || (!eof && self.format != Sequence) {
-    out.push({ start: self.start, stop: self.pos, result: self.evaluate(eof), })
+    emit({
+      start: self.start,
+      stop: self.pos,
+      result: self.evaluate(data, eof),
+    })
   }
   self.pending.reset()
   self.overflow = false
@@ -144,19 +163,33 @@ fn Decoder::boundary(self : Decoder, out : Array[Frame], eof : Bool) -> Unit {
 }
 
 ///|
-/// Consume an arbitrary byte fragment. A candidate is committed only after
-/// its delimiter, so invalid suffixes cannot leak a partial success.
-pub fn Decoder::feed(self : Decoder, chunk : BytesView) -> Array[Frame] {
-  let out = []
+fn Decoder::consume(
+  self : Decoder,
+  chunk : BytesView,
+  eof : Bool,
+  emit : (Frame) -> Unit raise?,
+) -> Unit raise? {
   let mut start = 0
   for i in 0..<chunk.length() {
     if chunk[i] == self.delimiter {
-      self.append(chunk[start:i])
-      self.boundary(out, false)
+      self.commit_frame(chunk[start:i], false, emit)
       start = i + 1
     }
   }
-  self.append(chunk[start:])
+  if eof {
+    self.commit_frame(chunk[start:], true, emit)
+  } else {
+    self.append(chunk[start:])
+  }
+}
+
+///|
+/// Consume an arbitrary fragment. Returned documents can retain this chunk.
+/// A candidate is committed only after its delimiter, so an invalid suffix
+/// cannot leak a partial success.
+pub fn Decoder::feed(self : Decoder, chunk : BytesView) -> Array[Frame] {
+  let out = []
+  self.consume(chunk, false, frame => out.push(frame))
   out
 }
 
@@ -165,20 +198,33 @@ pub fn Decoder::feed(self : Decoder, chunk : BytesView) -> Array[Frame] {
 /// begins a fresh stream at the current absolute position.
 pub fn Decoder::finish(self : Decoder) -> Array[Frame] {
   let out = []
-  self.boundary(out, true)
+  self.consume(b"", true, frame => out.push(frame))
   out
 }
 
 ///|
-/// Decode a complete input, including its last record.
+/// Visit a complete input without copying payload bytes or collecting an
+/// array. The callback may raise to stop. A retained view pins the input.
+pub fn visit(
+  data : BytesView,
+  emit : (Frame) -> Unit raise?,
+  format~ : Format = Sequence,
+  max_bytes~ : Int32 = 1048576,
+  max_depth~ : Int32 = 256,
+) -> Unit raise? {
+  let reader = Decoder::new(format~, max_bytes~, max_depth~)
+  reader.consume(data, true, emit)
+}
+
+///|
+/// Collect all frames from one input. Documents borrow their source bytes.
 pub fn decode(
   data : BytesView,
   format~ : Format = Sequence,
   max_bytes~ : Int32 = 1048576,
   max_depth~ : Int32 = 256,
 ) -> Array[Frame] {
-  let reader = Decoder::new(format~, max_bytes~, max_depth~)
-  let out = reader.feed(data)
-  out.append(reader.finish())
+  let out = []
+  visit(data, frame => out.push(frame), format~, max_bytes~, max_depth~)
   out
 }

@@ -13,6 +13,8 @@ pub fn encode(BytesView, format? : Format, compact? : Bool, max_depth? : Int32) 
 
 pub fn validate(BytesView, max_depth? : Int32) -> Result[Document, Diagnostic]
 
+pub fn visit(BytesView, (Frame) -> Unit raise?, format? : Format, max_bytes? : Int32, max_depth? : Int32) -> Unit raise?
+
 // Errors
 
 // Types and methods
@@ -23,7 +25,7 @@ pub struct Checkpoint {
   max_bytes : Int32
   max_depth : Int32
 }
-pub fn Checkpoint::resume(Self) -> Decoder
+pub fn Checkpoint::restart(Self) -> Decoder
 
 type Decoder
 pub fn Decoder::buffered(Self) -> Int32

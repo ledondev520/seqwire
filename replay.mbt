@@ -25,7 +25,7 @@ pub fn Decoder::checkpoint(self : Decoder) -> Checkpoint {
 ///|
 /// Resume with the same limits and absolute diagnostics. The caller owns
 /// the input source and must supply bytes starting exactly at offset.
-pub fn Checkpoint::resume(self : Checkpoint) -> Decoder {
+pub fn Checkpoint::restart(self : Checkpoint) -> Decoder {
   let reader = Decoder::new(
     format=self.format,
     max_bytes=self.max_bytes,

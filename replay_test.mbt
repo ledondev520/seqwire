@@ -10,7 +10,7 @@ fn replay_all_splits(
     let got = reader.feed(data[:cut])
     let point = reader.checkpoint()
     assert_true(point.offset >= 0 && point.offset <= cut.to_int64())
-    let next = point.resume()
+    let next = point.restart()
     got.append(next.feed(data[point.offset.to_int():]))
     got.append(next.finish())
     assert_eq(got, expected)
@@ -52,5 +52,5 @@ test "resumed decoder keeps original absolute error offset" {
   ignore(reader.feed(b"\x1e0\n\x1e["))
   let point = reader.checkpoint()
   assert_eq(point.offset, 3L)
-  bad(point.resume().feed(b"\x1e[?\x1e")[0], 5, ExpectedValue)
+  bad(point.restart().feed(b"\x1e[?\x1e")[0], 5, ExpectedValue)
 }
