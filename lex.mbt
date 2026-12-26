@@ -21,6 +21,8 @@ pub(all) enum Reason {
   MissingSeparator
   TruncatedScalar
   TooLong
+  InteriorCR
+  MissingLF
 }
 
 ///|

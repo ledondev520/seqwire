@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn decode(BytesView, max_bytes? : Int32, max_depth? : Int32) -> Array[Frame]
+pub fn decode(BytesView, format? : Format, max_bytes? : Int32, max_depth? : Int32) -> Array[Frame]
 
 pub fn validate(BytesView, max_depth? : Int32) -> Result[Document, Diagnostic]
 
@@ -17,7 +17,7 @@ type Decoder
 pub fn Decoder::buffered(Self) -> Int32
 pub fn Decoder::feed(Self, BytesView) -> Array[Frame]
 pub fn Decoder::finish(Self) -> Array[Frame]
-pub fn Decoder::new(max_bytes? : Int32, max_depth? : Int32) -> Self
+pub fn Decoder::new(format? : Format, max_bytes? : Int32, max_depth? : Int32) -> Self
 pub fn Decoder::position(Self) -> Int64
 
 #derive(Eq, @debug.Debug)
@@ -31,6 +31,13 @@ pub struct Document {
   raw : BytesView
 }
 pub fn Document::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Format {
+  Sequence
+  Ndjson
+  JsonLines
+}
 
 #derive(Eq, @debug.Debug)
 pub struct Frame {
@@ -59,6 +66,8 @@ pub(all) enum Reason {
   MissingSeparator
   TruncatedScalar
   TooLong
+  InteriorCR
+  MissingLF
 }
 
 // Type aliases
