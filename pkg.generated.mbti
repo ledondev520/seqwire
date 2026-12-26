@@ -1,0 +1,29 @@
+// Generated file, DON'T EDIT IT
+package "seqwire/seqwire"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Reason {
+  ExpectedValue
+  ExpectedDigit
+  LeadingZero
+  BadLiteral
+  ControlByte
+  BadEscape
+  BadHex
+  UnpairedSurrogate
+  BadUtf8
+  UnclosedString
+}
+
+// Type aliases
+
+// Traits
