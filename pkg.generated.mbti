@@ -2,11 +2,14 @@
 package "seqwire/seqwire"
 
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
 }
 
 // Values
 pub fn decode(BytesView, format? : Format, max_bytes? : Int32, max_depth? : Int32) -> Array[Frame]
+
+pub fn encode(BytesView, format? : Format, compact? : Bool, max_depth? : Int32) -> Result[Bytes, Diagnostic]
 
 pub fn validate(BytesView, max_depth? : Int32) -> Result[Document, Diagnostic]
 
@@ -30,7 +33,9 @@ pub struct Diagnostic {
 pub struct Document {
   raw : BytesView
 }
+pub fn Document::encode(Self, format? : Format, compact? : Bool) -> Bytes
 pub fn Document::text(Self) -> String
+pub fn Document::write_to(Self, @buffer.Buffer, format? : Format, compact? : Bool) -> Unit
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Format {
