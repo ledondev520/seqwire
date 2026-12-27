@@ -84,7 +84,9 @@ fn main {
 
 ## 测试和基准
 
-`./verify.sh` 检查格式，在 wasm-gc、js、native、wasm 上逐一编译、执行测试并比对示例输出。418 项测试由 100 项自编测试和 318 个独立 [JSONTestSuite 样本](tests/README.md)组成。样本中 95 个应接受，188 个应拒绝，35 个属于实现自选行为。分帧测试另覆盖 8 字节损坏流的全部 128 种切分、全部 256 种单字节扰动、深度、超限恢复、续读和来源定位。
+在本地运行 `./verify.sh` 检查格式，并在 wasm-gc、js、native、wasm 上逐一编译、运行测试、比对示例输出。每次推送或提交拉取请求时，[GitHub Actions](.github/workflows/ci.yml) 会构建这四个后端，运行同一脚本，再用 `moon package --list` 列出将要打包的文件。
+
+418 项测试由 100 项自编测试和 318 个独立 [JSONTestSuite 样本](tests/README.md)组成。样本中 95 个应接受，188 个应拒绝，35 个属于实现自选行为。分帧测试另覆盖 8 字节损坏流的全部 128 种切分、全部 256 种单字节扰动、深度、超限恢复、续读和来源定位。
 
 运行 `moon bench --release --target native` 即可复测。下表是 Apple M6 arm64、MoonBit 1.0.0-rc3 上的一次结果，每批 1,024 条同构记录，共 55,296 字节。数据准备在计时区间之外。
 

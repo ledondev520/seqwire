@@ -84,7 +84,9 @@ Scanning takes O(n) time and O(depth) stack storage. Streaming adds O(max_bytes)
 
 ## Evidence and reproducibility
 
-`./verify.sh` checks formatting, compilation, tests and exact example output on wasm-gc, js, native and wasm. The 418 tests include 100 project tests plus 318 independent [JSONTestSuite](tests/README.md) vectors. The latter cover 95 required accepts, 188 required rejects and 35 implementation-policy choices. The framing tests separately exercise all 128 fragmentations of a damaged eight-byte stream, every possible inserted byte, deep nesting, oversize recovery, replay and origin mapping.
+Run `./verify.sh` locally to check formatting, compile, run tests and verify the example output on wasm-gc, js, native and wasm. On pushes and pull requests, [GitHub Actions](.github/workflows/ci.yml) builds all four targets, runs the same script and uses `moon package --list` to show which files would ship.
+
+The 418 tests include 100 project tests plus 318 independent [JSONTestSuite](tests/README.md) vectors. The latter cover 95 required accepts, 188 required rejects and 35 implementation-policy choices. The framing tests separately exercise all 128 fragmentations of a damaged eight-byte stream, every possible inserted byte, deep nesting, oversize recovery, replay and origin mapping.
 
 Run `moon bench --release --target native`. A local Apple M6 arm64 run with MoonBit 1.0.0-rc3 measured these mean times for 1,024 identical records (55,296 bytes per batch). Generation is outside the timed closures.
 

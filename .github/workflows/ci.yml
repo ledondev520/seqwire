@@ -1,0 +1,37 @@
+name: CI
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install MoonBit
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' \
+            https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/install-moonbit.sh"
+          MOON_HOME="$HOME/.moon" bash "$RUNNER_TEMP/install-moonbit.sh"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Build all four targets
+        run: |
+          moon version --all
+          for target in wasm-gc js native wasm; do
+            moon build --target "$target" --deny-warn
+          done
+
+      - name: Check formatting, run tests and verify the example
+        run: ./verify.sh
+
+      - name: List package contents
+        run: moon package --list
