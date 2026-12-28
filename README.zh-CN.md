@@ -24,7 +24,7 @@ reject byte 33: possible truncation: missing whitespace after scalar
 accept {"ok":true}
 ```
 
-在当前模块内新建可执行包时，在其 `moon.pkg` 导入 `import { "seqwire/seqwire" }` 后可使用下面的完整主函数。每个输入源使用独立解码器，只有确认流已结束时才调 `finish`。
+在当前模块内新建可执行包时，在其 `moon.pkg` 导入 `import { "ledondev520/seqwire" }` 后可使用下面的完整主函数。每个输入源使用独立解码器，只有确认流已结束时才调 `finish`。
 
 ```moonbit
 fn main {

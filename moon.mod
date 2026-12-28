@@ -1,4 +1,4 @@
-name = "seqwire/seqwire"
+name = "ledondev520/seqwire"
 
 version = "0.1.0"
 

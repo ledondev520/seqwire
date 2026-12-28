@@ -1,5 +1,5 @@
 import {
-  "seqwire/seqwire",
+  "ledondev520/seqwire",
   "moonbitlang/core/encoding/utf8",
 }
 

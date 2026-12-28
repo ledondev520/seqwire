@@ -24,7 +24,7 @@ reject byte 33: possible truncation: missing whitespace after scalar
 accept {"ok":true}
 ```
 
-For a package inside this checkout, add `import { "seqwire/seqwire" }` to its `moon.pkg`. Here is the complete body of a small consumer. Keep one decoder per source and call `finish` at actual EOF.
+For a package inside this checkout, add `import { "ledondev520/seqwire" }` to its `moon.pkg`. Here is the complete body of a small consumer. Keep one decoder per source and call `finish` at actual EOF.
 
 ```moonbit
 fn main {
